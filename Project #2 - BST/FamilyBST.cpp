@@ -24,7 +24,7 @@ using namespace std;
 // Constructors / Destructor
 // ============================================================
 
-/// Aaron ///
+/// Brandon ///
 FamilyBST::Person* FamilyBST::findNode(Person* current, string targetName)
 {
     // Base case: if current is nullptr, return nullptr
@@ -63,6 +63,7 @@ void FamilyBST::deleteTree(Person* current)
     if (current == nullptr) 
         return;
 
+	// Recursively delete left and right subtrees
     deleteTree(current->left);
     deleteTree(current->right);
 
@@ -145,6 +146,8 @@ bool FamilyBST::remove(string targetName)
 
 /// Brandon ///
 bool FamilyBST::update(string targetName, string newName, int newAge) {
+
+    // Check if the member exists
     Person* member = findNode(root, targetName);
 
     if (member == nullptr) {
@@ -158,6 +161,7 @@ bool FamilyBST::update(string targetName, string newName, int newAge) {
         return false;
     }
 
+	// Update the member's name and age
     member->setName(newName);
     member->setAge(newAge);
 
@@ -169,14 +173,18 @@ bool FamilyBST::update(string targetName, string newName, int newAge) {
 
 /// Brandon ///
 void FamilyBST::displayTreeHelper(Person* current, int level) const{
+	
+    // Base case
     if (current == nullptr) {
         return;
     }
 
+	// Indent based on the level of the node
     for (int i = 0; i < level; i++) {
         cout << "    ";
     }
 
+	// Recursively display the current node's name and age
     cout << current->name
         << " (Age: " << current->age << ")"
         << endl;
