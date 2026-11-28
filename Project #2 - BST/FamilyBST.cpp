@@ -24,7 +24,7 @@ using namespace std;
 // Constructors / Destructor
 // ============================================================
 
-
+/// Aaron ///
 FamilyBST::Person* FamilyBST::findNode(Person* current, string targetName)
 {
     // Base case: if current is nullptr, return nullptr
@@ -38,7 +38,6 @@ FamilyBST::Person* FamilyBST::findNode(Person* current, string targetName)
 
 
     // Recursively search the left and right subtrees
-    // ?? Fix This ??
     Person* found 
         = findNode(current->left, targetName);
 
@@ -50,11 +49,14 @@ FamilyBST::Person* FamilyBST::findNode(Person* current, string targetName)
     return findNode(current->right, targetName);
 }
 
+/// Aaron ///
 FamilyBST::~FamilyBST()
 {
     deleteTree(root);
+	root = nullptr;
 }
 
+/// Aaron ///
 void FamilyBST::deleteTree(Person* current)
 {   
     // Base case
@@ -67,6 +69,7 @@ void FamilyBST::deleteTree(Person* current)
     delete current;
 }
 
+/// Matt ///
 bool FamilyBST::add(string parentName, string childName, int childAge, bool isLeftChild)
 {
 	// Base case - if the tree is empty, create the root node
@@ -74,6 +77,12 @@ bool FamilyBST::add(string parentName, string childName, int childAge, bool isLe
     {
         root = new Person(childName, childAge);
         return true;
+    }
+
+    // Check for duplicate names
+    if (findNode(root, childName) != nullptr)
+    {
+        return false;
     }
 
 	// Find the parent node, if it exists, 
@@ -88,9 +97,6 @@ bool FamilyBST::add(string parentName, string childName, int childAge, bool isLe
 
     // If it exists, add the child node to 
     // the left or right based on isLeftChild
-
-    // check this // if (findNode(root, childName) != nullptr) return false;
-
 
     Person* newChild = new Person(childName, childAge);
     newChild->Parent = parentNode;
@@ -111,35 +117,78 @@ bool FamilyBST::add(string parentName, string childName, int childAge, bool isLe
     return false;
 }
 
+/// Matt ///
 bool FamilyBST::find(string targetName)
 {
-    return findNode(root, targetName) != nullptr;
+    return findNode(root, targetName);
+}
+
+/// Brandon ///
+// Remove only leaf nodes to preserve family relationships.
+bool FamilyBST::remove(string targetName)
+{
+    Person* node = findNode(root, targetName);
+
+    if (node == nullptr || node->left != nullptr || node->right != nullptr)
+        return false;
+
+    if (node == root)
+        root = nullptr;
+    else if (node->Parent->left == node)
+        node->Parent->left = nullptr;
+    else
+        node->Parent->right = nullptr;
+
+    delete node;
+    return true;
+}
+
+/// Brandon ///
+bool FamilyBST::update(string targetName, string newName, int newAge) {
+    Person* member = findNode(root, targetName);
+
+    if (member == nullptr) {
+        return false;
+    }
+
+    // Prevent two members from having the same name
+    Person* existing = findNode(root, newName);
+
+    if (existing != nullptr && existing != member) {
+        return false;
+    }
+
+    member->setName(newName);
+    member->setAge(newAge);
+
+    return true;
 }
 
 // ============================================================
 // Helper Functions
 
-void FamilyBST::displayTreeHelper(Person* current, int depth) const
-{
-    if (current == nullptr)
+/// Brandon ///
+void FamilyBST::displayTreeHelper(Person* current, int level) const{
+    if (current == nullptr) {
         return;
+    }
 
-    indent();
+    for (int i = 0; i < level; i++) {
+        cout << "    ";
+    }
 
-    cout << string(depth * 4, ' ') << current->name
-        << " (Age: " << current->age << ")";
+    cout << current->name
+        << " (Age: " << current->age << ")"
+        << endl;
 
-    if (current->Parent != nullptr)
-        cout << " - Parent: " << current->Parent->name;
-
-    indent();
-
-    displayTreeHelper(current->left, depth + 1);
-    displayTreeHelper(current->right, depth + 1);
+    displayTreeHelper(current->left, level + 1);
+    displayTreeHelper(current->right, level + 1);
 }
 
+/// Brandon ///
 void FamilyBST::displayTree() const
 {
+    // Check if tree is empty
     if (root == nullptr)
     {
         cout << "Family tree is empty." << endl;
@@ -148,15 +197,18 @@ void FamilyBST::displayTree() const
         return;
     }
 
+    // Display tree recursively with helper
     displayTreeHelper(root, 0);
 }
 
 // ============================================================
 // Menu Functions
 
+/// Aaron ///
 void displayMenu()
 {
-    for (int count = 0; count <= 13; count++)
+    // Title
+    for (int count = 0; count <= 13; count++)   // For loop to put border around title
     {
         cout << "*";
 
@@ -171,15 +223,18 @@ void displayMenu()
 
     indent(2);
 
+    // Menu options
     cout << "1. Add a Family Member" << endl;
 	cout << "2. Find Family Member" << endl;
 	cout << "3. Remove Family Member" << endl;
     cout << "4. Update Family Member" << endl;
 	cout << "5. Display family tree" << endl;
-	cout << "6. Exit" << endl;
+	cout << "-1. Exit" << endl;
 
 	indent();
 }
+
+/// Brandon ///
 void addMember(FamilyBST& familyTree)
 {
 	// Get user input for the new family member
@@ -189,17 +244,24 @@ void addMember(FamilyBST& familyTree)
     int childAge 
         = getBoundedInt("Enter age: ", 0, 120);
 
-    string parentName 
-        = getLine("Enter parent's name: ");
+	string parentName = "";
+	bool isLeftChild = true;
 
-    int position 
-        = getBoundedInt("Enter position (1 = Left, 2 = Right): ", 1, 2);
+	// If there the there is a root, get the parent name and position
+    if (familyTree.getRoot() != nullptr)
+    {
+        string parentName
+            = getLine("Enter parent's name: ");
+
+        int position
+            = getBoundedInt("Enter position (1 = Left, 2 = Right): ", 1, 2);
+
+        // Determine if the new member is a left or right child
+        bool isLeftChild
+            = (position == 1);
+    }
 
     indent();
-
-	// Determine if the new member is a left or right child
-    bool isLeftChild 
-        = (position == 1);
 
 
 	// Add the new family member to the tree
@@ -215,6 +277,7 @@ void addMember(FamilyBST& familyTree)
     }
 }
 
+/// Aaron ///
 void findMember(FamilyBST& familyTree)
 {
 	// Get user input for the family member to find
@@ -230,6 +293,7 @@ void findMember(FamilyBST& familyTree)
         indent();
     }
 
+    // Show target name does not exist if not found
     else
     {
         cout << "Family member " << targetName << " does not exist" << endl;
@@ -238,18 +302,42 @@ void findMember(FamilyBST& familyTree)
 
 }
 
-void removeMember()
+/// Brandon ///
+void removeMember(FamilyBST& familyTree)
 {
 	// Get user input for the family member to remove
+    string childName = getLine("Enter family member's name you want to delete/remove: ");
+
+    // Remove if found returns true
+    if (familyTree.remove(childName)) {
+        cout << "Family member removed successfully!" << endl;
+    }
+    else {
+        cout << "Failed to remove family member." << endl;
+    }
 }
 
-void updateMember()
+/// Brandon ///
+void updateMember(FamilyBST& familyTree)
 {
-	// Get user input for the family member to update
+    string oldName = getLine("Enter family member's name to update: ");
+    string newName = getLine("Enter new name: ");
+    int newAge = getBoundedInt("Enter new age: ", 0, 120);
+
+    if (familyTree.update(oldName, newName, newAge)) {
+        cout << "Family member updated successfully!" << endl;
+    }
+    else {
+        cout << "Failed to update family member" << endl;
+    }
 }
 
+/// Brandon ///
 void displayFamilyTree(FamilyBST& familyTree)
 {
-	// Display the family tree in a structured format
+    cout << "\n======== FAMILY TREE ========" << endl;
+
     familyTree.displayTree();
+
+    cout << "==============================" << endl;
 }

@@ -21,7 +21,6 @@ using namespace std;
 class FamilyBST
 {
 public:
-
     struct Person
     {
         string  name;
@@ -38,18 +37,19 @@ public:
         ~Person() {}
 
         // Getters and Setters
-        string       getName() const { return name; }
-        void         setName(string n) { name = n; }
-        int          getAge() const { return age; }
-        void         setAge(int a) { age = a; }
+        string       getName() const    { return name; }
+        void         setName(string n)  { name = n; }
+
+        int          getAge() const     { return age; }
+        void         setAge(int a)      { age = a; }
     };
 
 private:
-    // 
+    // Struct Person functions
     Person* root;
     Person* findNode(Person* current, string targetName);
     void    deleteTree(Person* current);
-    void    displayTreeHelper(Person* current, int depth) const;
+    void    displayTreeHelper(Person* current, int level) const;
 
 public:
 	// Constructor
@@ -62,27 +62,26 @@ public:
     ~FamilyBST();
 
 
-	// Getters
-    Person* getRoot() const { return root; }
+	// Getter
+    Person* getRoot() const 
+    { 
+        return root;
+    }
 
-	// Add a new child to the family tree
     bool add(string parentName, string childName, int childAge, bool isLeftChild);
     bool find(string targetName);
     void displayTree() const;
+    bool remove(string targetName);
+    bool update(string targetName, string newName, int newAge);
+
 };
-
-
-
-// Helper Functions // 
-
-
 
 // Menu Functions //
 void displayMenu();
 void addMember(FamilyBST& familyTree);
 void findMember(FamilyBST& familyTree);
-void removeMember();
-void updateMember();
+void removeMember(FamilyBST& familyTree);
+void updateMember(FamilyBST& familyTree);
 void displayFamilyTree(FamilyBST& familyTree);
 
 #endif

@@ -77,6 +77,7 @@ string getLine(string prompt)
 		cout << prompt;
 		getline(cin, userInput);
 		if (!cin.fail()) return userInput;
+		if (userInput.empty()) return userInput;
 
 		cin.clear();
 		flushInput();
