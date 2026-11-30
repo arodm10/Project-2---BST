@@ -9,7 +9,7 @@
 		Brandon Morgado De La Rosa
 
 	Resources/AI Tools Used:
-		None
+		- ChatGPT for compiler errors and debugging
 */
 
 #include <iostream>
@@ -49,7 +49,7 @@ FamilyBST::Person* FamilyBST::findNode(Person* current, string targetName)
     return findNode(current->right, targetName);
 }
 
-/// Aaron ///
+/// Matt ///
 FamilyBST::~FamilyBST()
 {
     deleteTree(root);
@@ -93,6 +93,7 @@ bool FamilyBST::add(string parentName, string childName, int childAge, bool isLe
 
     if (parentNode == nullptr) 
     {
+        cout << "Parent not found." << endl;
         return false;
     }
 
@@ -258,14 +259,22 @@ void addMember(FamilyBST& familyTree)
 	// If there the there is a root, get the parent name and position
     if (familyTree.getRoot() != nullptr)
     {
-        string parentName
+        parentName
             = getLine("Enter parent's name: ");
+
+		// Check if the parent exists in the tree
+        if (!familyTree.find(parentName))
+        {
+            cout << "Parent not found." << endl;
+            indent();
+            return;
+        }
 
         int position
             = getBoundedInt("Enter position (1 = Left, 2 = Right): ", 1, 2);
 
         // Determine if the new member is a left or right child
-        bool isLeftChild
+        isLeftChild
             = (position == 1);
     }
 
@@ -276,13 +285,13 @@ void addMember(FamilyBST& familyTree)
     if (familyTree.add(parentName, childName, childAge, isLeftChild))
     {
         cout << "Family member added successfully!" << endl;
-        indent();
     }
     else
     {
         cout << "Failed to add family member." << endl;
-        indent();
     }
+
+    indent();
 }
 
 /// Aaron ///
@@ -298,16 +307,15 @@ void findMember(FamilyBST& familyTree)
     if (familyTree.find(targetName))
     {
         cout << "Found " << targetName << endl;
-        indent();
     }
 
     // Show target name does not exist if not found
     else
     {
         cout << "Family member " << targetName << " does not exist" << endl;
-        indent();
     }
 
+    indent();
 }
 
 /// Brandon ///
@@ -323,6 +331,8 @@ void removeMember(FamilyBST& familyTree)
     else {
         cout << "Failed to remove family member." << endl;
     }
+
+    indent();
 }
 
 /// Brandon ///
@@ -338,6 +348,8 @@ void updateMember(FamilyBST& familyTree)
     else {
         cout << "Failed to update family member" << endl;
     }
+
+    indent();
 }
 
 /// Brandon ///
@@ -348,4 +360,6 @@ void displayFamilyTree(FamilyBST& familyTree)
     familyTree.displayTree();
 
     cout << "==============================" << endl;
+
+    indent(3);
 }
